@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { parseAnnouncementSchedule } from '../src/utils/office-announcement.mjs';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -40,8 +41,12 @@ requireText(site.address?.postalCode, 'ZIP code');
 if (!Array.isArray(site.hours) || site.hours.length !== 7) {
   errors.push('Office hours must contain exactly seven day entries.');
 }
-if (site.announcement?.enabled && !site.announcement?.text?.trim()) {
-  errors.push('Announcement text is required when the announcement is enabled.');
+if (site.announcement?.enabled === true) {
+  requireText(site.announcement.text, 'Announcement text when enabled');
+  if (typeof site.announcement.text === 'string' && site.announcement.text.trim().length > 300) {
+    errors.push('Announcement text cannot exceed 300 characters.');
+  }
+  try { parseAnnouncementSchedule(site.announcement); } catch (error) { errors.push(error.message); }
 }
 
 const groups = practiceContent.servicesPage?.groups ?? [];

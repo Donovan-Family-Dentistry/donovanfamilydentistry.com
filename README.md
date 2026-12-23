@@ -88,13 +88,13 @@ Repository-side configuration is ready. The owner acceptance test proved that an
 The announcement appears directly below the header on every classic and modern page when **Show announcement** is enabled.
 
 1. Open **Quick updates → Contact, hours, homepage, and announcement**.
-2. Enter a short practice-wide message under **Homepage announcement**.
+2. Enter a short practice-wide message under **Office announcement (all pages)**.
 3. Use it only for closures, holiday hours, weather notices, phone outages, or temporary arrival instructions.
 4. Do not include a patient name, appointment, balance, insurance matter, treatment detail, or other protected health information.
 5. Turn on **Show announcement**, select **Save**, and confirm the matching GitHub commit and Cloudflare deployment.
 6. Review the banner on a phone and desktop, including a modern page, a classic page, and an interior page.
 7. Run **Build and verify website**.
-8. When the notice is no longer current, turn off **Show announcement**, save, and verify that the banner disappears site-wide.
+8. If you did not set **Hide after (Eastern time)**, turn off **Show announcement** once the notice is no longer current, save, and verify that the banner disappears site-wide.
 
 See `docs/office-announcement-guide.md` for approved uses, revision and removal steps, and emergency rollback instructions.
 
