@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { parseAnnouncementSchedule } from '../src/utils/office-announcement.mjs';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const readJson = async (path) => JSON.parse(await read(path));
@@ -15,7 +16,13 @@ test('Release 16.8 wires one CMS-managed announcement across both concepts', asy
     read('src/styles/release-16-8.css')
   ]);
 
-  assert.equal(site.announcement.enabled, false);
+  const { announcement } = site;
+  assert.equal(typeof announcement.enabled, 'boolean');
+  assert.equal(typeof announcement.text, 'string');
+  if (announcement.enabled) {
+    assert.ok(announcement.text.trim().length >= 1 && announcement.text.trim().length <= 300);
+    assert.doesNotThrow(() => parseAnnouncementSchedule(announcement));
+  }
   assert.match(banner, /announcement\?\.enabled === true/);
   assert.match(banner, /announcement\?\.text\?\.trim/);
   assert.match(banner, /aria-label="Office announcement"/);
