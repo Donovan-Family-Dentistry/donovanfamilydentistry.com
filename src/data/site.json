@@ -64,8 +64,10 @@
     "indexable": false
   },
   "announcement": {
-    "enabled": false,
-    "text": ""
+    "enabled": true,
+    "text": "Holiday hours: Closed Dec. 24–25 and Jan. 1. Open Dec. 31, 7:30 a.m.–1 p.m. Regular hours Dec. 28–30 and from Jan. 4.",
+    "startsAtEastern": "",
+    "endsAtEastern": "2027-01-02 00:00"
   },
   "seo": {
     "title": "Donovan Family Dentistry | Beaufort, SC",
