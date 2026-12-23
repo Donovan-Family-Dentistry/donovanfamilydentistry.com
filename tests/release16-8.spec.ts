@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -70,15 +70,30 @@ test('the published announcement matches the CMS setting on each route without d
   }
 });
 
+async function readAnnouncementRuntime(page: Page) {
+  const scripts = (await page.locator('script:not([src])').allTextContents())
+    .filter((source) => source.includes('dfd-office-announcement-dismissed'));
+  if (scripts.length !== 1) {
+    throw new Error('Expected exactly one emitted office announcement script; found ' + scripts.length);
+  }
+  return scripts[0];
+}
+
+test('announcement fixture runtime refuses missing or ambiguous emitted scripts', async ({ page }) => {
+  await page.setContent('<main>Local fixture without the announcement script</main>');
+  await expect(readAnnouncementRuntime(page)).rejects.toThrow('found 0');
+
+  const marker = '<script>/* dfd-office-announcement-dismissed */</script>';
+  await page.setContent('<main>Local fixture with duplicate script markers</main>' + marker + marker);
+  await expect(readAnnouncementRuntime(page)).rejects.toThrow('found 2');
+});
+
 test('built announcement runtime handles fixed OFF, start, dismissal and expiry fixtures', async ({ page }) => {
   // Run the exact emitted script, not a second implementation. Fixtures are local,
   // so the OFF and scheduled tests also run when the practice's real copy is enabled.
-  const built = await page.request.get('/');
-  expect(built.ok()).toBeTruthy();
-  const scripts = [...(await built.text()).matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
-    .map((match) => match[1]).filter((source) => source.includes('dfd-office-announcement-dismissed'));
-  expect(scripts).toHaveLength(1);
-  const [runtime] = scripts;
+  const built = await page.goto('/');
+  expect(built?.ok()).toBeTruthy();
+  const runtime = await readAnnouncementRuntime(page);
   const hash = createHash('sha256').update(runtime).digest('base64');
   const start = Date.UTC(2027, 0, 4, 13);
   const end = start + 60_000;
