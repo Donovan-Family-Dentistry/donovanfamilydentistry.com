@@ -4,14 +4,16 @@ import test from 'node:test';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('Release 16.1 restores the clean CMS acceptance copy', async () => {
+test('Release 16.1 keeps the clean CMS acceptance copy without requiring the office notice to be off', async () => {
   const site = JSON.parse(await read('src/data/site.json'));
   assert.equal(
     site.introduction,
     'We utilize up-to-date techniques and dental procedures in a comfortable and caring environment.'
   );
   assert.equal(site.introduction.includes('Test test test'), false);
-  assert.deepEqual(site.announcement, { enabled: false, text: '' });
+  assert.equal(typeof site.announcement.enabled, 'boolean');
+  assert.equal(typeof site.announcement.text, 'string');
+  assert.doesNotMatch(site.announcement.text, /\btest test test\b/i);
 });
 
 test('Release 16.1 logo uses the sign-aligned blue, navy, and green treatment', async () => {
