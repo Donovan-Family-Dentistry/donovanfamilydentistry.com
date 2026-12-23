@@ -82,11 +82,25 @@ content:
             type: string
             list: true
           - name: announcement
-            label: Homepage announcement
+            label: Office announcement (all pages)
             type: object
             fields:
               - { name: enabled, label: Show announcement, type: boolean }
               - { name: text, label: Announcement text, type: text, options: { maxlength: 300 }, description: "Required when the announcement is turned on." }
+              - name: startsAtEastern
+                label: Show starting (Eastern time)
+                type: string
+                description: "Optional. Use YYYY-MM-DD HH:mm in 24-hour office time. Blank means start as soon as the update is deployed."
+                pattern:
+                  regex: '^(?:20[1-9][0-9]-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2})?$'
+                  message: "Use YYYY-MM-DD HH:mm, for example 2027-01-02 07:30."
+              - name: endsAtEastern
+                label: Hide after (Eastern time)
+                type: string
+                description: "Use YYYY-MM-DD HH:mm in 24-hour office time. Required with a start. Leave both times blank for a notice you will turn off manually."
+                pattern:
+                  regex: '^(?:20[1-9][0-9]-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2})?$'
+                  message: "Use YYYY-MM-DD HH:mm, for example 2027-01-02 13:00."
           - name: seo
             label: Search preview
             type: object

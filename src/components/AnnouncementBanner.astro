@@ -1,14 +1,71 @@
 ---
 import site from '../data/site.json';
+import { parseAnnouncementSchedule } from '../utils/office-announcement.mjs';
 
 const announcement = site.announcement;
 const showAnnouncement = announcement?.enabled === true && Boolean(announcement?.text?.trim());
+const { startsAt, endsAt } = showAnnouncement ? parseAnnouncementSchedule(announcement) : { startsAt: null, endsAt: null };
+const scheduled = startsAt !== null || endsAt !== null;
 ---
 {showAnnouncement && (
-  <aside class="office-announcement" aria-label="Office announcement">
+  <aside
+    class="office-announcement"
+    aria-label="Office announcement"
+    data-announcement-start={startsAt ?? undefined}
+    data-announcement-end={endsAt ?? undefined}
+    hidden={scheduled}
+  >
     <div class="office-announcement__inner">
       <strong>Office update</strong>
-      <span>{announcement.text.trim()}</span>
+      <span data-announcement-text>{announcement.text.trim()}</span>
+      <button type="button" class="office-announcement__dismiss" hidden>Dismiss <span class="office-announcement__sr">office announcement</span></button>
     </div>
   </aside>
 )}
+
+<script>
+  const banner = document.querySelector<HTMLElement>('.office-announcement');
+  const button = banner?.querySelector<HTMLButtonElement>('.office-announcement__dismiss');
+
+  if (banner && button) {
+    const text = banner.querySelector('[data-announcement-text]')?.textContent?.trim();
+    const start = Number(banner.dataset.announcementStart ?? -Infinity);
+    const end = Number(banner.dataset.announcementEnd ?? Infinity);
+    const storageKey = 'dfd-office-announcement-dismissed';
+    const version = JSON.stringify([text, banner.dataset.announcementStart, banner.dataset.announcementEnd]);
+    let dismissed = false;
+    let timer: number | undefined;
+
+    const conceal = () => {
+      if (banner.contains(document.activeElement)) {
+        const main = document.querySelector('main');
+        if (main && !main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+        main?.focus();
+      }
+      banner.hidden = true;
+    };
+
+    const refresh = () => {
+      window.clearTimeout(timer);
+      try { dismissed ||= window.sessionStorage.getItem(storageKey) === version; } catch { /* storage can be disabled */ }
+      const now = Date.now();
+      if (dismissed || now < start || now >= end) conceal();
+      else banner.hidden = false;
+      if (dismissed || now >= end) return;
+      const boundary = now < start ? start : end;
+      if (Number.isFinite(boundary)) {
+        timer = window.setTimeout(refresh, Math.min(2_147_483_647, boundary - now));
+      }
+    };
+
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      dismissed = true;
+      try { window.sessionStorage.setItem(storageKey, version); } catch { /* dismiss this page anyway */ }
+      refresh();
+    });
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    refresh();
+  }
+</script>

@@ -20,16 +20,53 @@
   font-weight: 800;
 }
 
-.office-announcement__inner span {
+.office-announcement__inner > [data-announcement-text] {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.office-announcement[hidden],
+.office-announcement__dismiss[hidden] {
+  display: none;
+}
+
+.office-announcement__dismiss {
+  flex: 0 0 auto;
+  min-block-size: 44px;
+  margin-inline-start: auto;
+  padding: .3rem .7rem;
+  border: 1px solid currentColor;
+  border-radius: .35rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.office-announcement__dismiss:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.office-announcement__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 @media (max-width: 620px) {
   .office-announcement__inner {
     align-items: flex-start;
     flex-direction: column;
-    gap: .2rem;
+    gap: .35rem;
+  }
+
+  .office-announcement__dismiss {
+    margin-inline-start: 0;
   }
 }
 

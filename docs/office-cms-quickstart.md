@@ -102,13 +102,13 @@ The workflow stops without changing anything if the latest commit is not an `off
 ## Publish or remove the site-wide announcement
 
 1. Open **Current website quick updates → Contact, hours, homepage, and announcement**.
-2. Enter one short practice-wide notice under **Homepage announcement**.
+2. Enter one short practice-wide notice under **Office announcement (all pages)**.
 3. Use the banner for closures, storms, holiday hours, phone outages, or temporary arrival instructions - not individual patient information.
 4. Turn on **Show announcement** and save.
 5. Confirm the commit and Cloudflare deployment.
 6. Review the banner on a phone and desktop.
 7. Run **Build and verify website**.
-8. When the notice expires, turn off **Show announcement**, save, and verify that it disappears.
+8. A scheduled notice disappears at **Hide after (Eastern time)**. If you did not set an end, turn off **Show announcement** when the notice no longer applies, save, and verify that it disappears.
 
 Do not include patient names, appointment details, balances, insurance matters, symptoms, diagnoses, treatment information, or other protected health information.
 
