@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "@microsoft/clarity": "1.0.2",
-    "astro": "7.5.2"
+    "astro": "7.5.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
